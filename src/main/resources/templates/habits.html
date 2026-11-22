@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Habits</title>
+</head>
+<body>
+    <h1> My Habits</h1>
+    <ul><li th:each="h : ${habits}" th:text="${h.name}"></li></ul>
+    <form method="post" action="/habits">
+    <label> Habit Name<input type="text" name="name" required></label>
+    <label>Reminder Time<input type="time" name="reminderTime"></label>
+    <label>Active <input type="checkbox" name="active"></label>
+        <button type="submit">Add</button>
+    </form>
+</body>
+</html>
