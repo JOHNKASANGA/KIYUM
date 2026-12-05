@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- fit the page to phone screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skills</title>
+</head>
+<body>
+<h1>Skills</h1>
+
+<ul>
+    <li th:each="s : ${skills}">
+        <strong th:text="${s.name}"></strong>
+
+        <!--/* e.g. "42 / 150 problems"; unit is optional */-->
+        <div>
+            <span th:text="${s.current} + ' / ' + ${s.target}"></span>
+            <span th:if="${s.unit != null}" th:text="${s.unit}"></span>
+        </div>
+
+        <!--/* built-in HTML bar, no CSS needed;
+               s.percent calls Skill.getPercent() */-->
+        <progress th:value="${s.percent}" max="100"></progress>
+        <span th:text="${s.percent} + '%'"></span>
+
+        <!--/* input name must be "current" to match @RequestParam int current;
+               th:value pre-fills the current number so you just edit it */-->
+        <form method="post" th:action="@{/skills/{id}/progress(id=${s.id})}">
+            <label>Progress
+                <input type="number" name="current" min="0" th:value="${s.current}" required>
+            </label>
+            <button type="submit">Update</button>
+        </form>
+    </li>
+</ul>
+
+<!--/* shown when no skills exist yet */-->
+<p th:if="${skills.isEmpty()}">No skills yet.</p>
+
+<h2>Add skill</h2>
+<!--/* names must match Skill fields for @ModelAttribute;
+       no current field — the controller starts it at 0 */-->
+<form method="post" action="/skills">
+    <label>Name <input type="text" name="name" required></label>
+    <!--/* min="1" stops a 0 target in the browser (divide-by-zero guard) */-->
+    <label>Target <input type="number" name="target" min="1" required></label>
+    <label>Unit <input type="text" name="unit" placeholder="lessons, problems, hours"></label>
+    <button type="submit">Add</button>
+</form>
+</body>
+</html>

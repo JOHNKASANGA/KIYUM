@@ -1,6 +1,7 @@
 package com.MEALONE.KIYUM.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 
 @Entity
 @Table(name = "skills")
@@ -11,8 +12,10 @@ public class Skill {
     @Column(nullable = false)
     private String name;
     @Column(nullable = false)
+    @Min(1)
     private int target;
     @Column(nullable = false)
+    @Min(0)
     private int current;
     private String unit;
 
@@ -55,4 +58,11 @@ public class Skill {
     public void setUnit(String unit) {
         this.unit = unit;
     }
+
+    public int getPercent(){
+        if (target<=0) return 0;
+        return Math.min(current*100/target,100);
+
+    }
+
 }
