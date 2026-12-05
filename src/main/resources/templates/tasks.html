@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- fit the page to phone screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tasks</title>
+</head>
+<body>
+<h1>My Tasks</h1>
+
+<!--/* Open tasks only: the controller sends findByDoneFalseOrderByDueAtAsc(),
+       so finished tasks disappear after Done */-->
+<ul>
+    <li th:each="t : ${tasks}">
+        <span th:text="${t.title}"></span> ·
+        <span th:text="${t.type}"></span> ·
+        <!--/* #temporals formats LocalDateTime, e.g. 10 Dec 2026, 14:30 */-->
+        <span th:text="${#temporals.format(t.dueAt, 'dd MMM yyyy, HH:mm')}"></span>
+
+        <!--/* each task gets its own form; Thymeleaf puts its id in the URL */-->
+        <form method="post" th:action="@{/tasks/{id}/done(id=${t.id})}">
+            <button type="submit">Done</button>
+        </form>
+    </li>
+</ul>
+
+<!--/* shown only when there are no open tasks */-->
+<p th:if="${tasks.isEmpty()}">No open tasks.</p>
+
+<h2>Add task</h2>
+<!--/* input names must match Task fields so @ModelAttribute can fill them */-->
+<form method="post" action="/tasks">
+    <label>Title <input type="text" name="title" required></label>
+
+    <!--/* option values must match the TaskType enum exactly */-->
+    <label>Type
+        <select name="type">
+            <option value="ASSIGNMENT">Assignment</option>
+            <option value="DEADLINE">Deadline</option>
+        </select>
+    </label>
+
+    <!--/* sends e.g. 2026-12-10T14:30; read via spring.mvc.format.date-time */-->
+    <label>Due <input type="datetime-local" name="dueAt" required></label>
+
+    <button type="submit">Add</button>
+</form>
+</body>
+</html>
