@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- fit the page to phone screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports</title>
+</head>
+<body>
+<h1>Monthly Reports</h1>
+
+<!--/* Read-only page: reports are inserted by the monthly Claude task,
+       newest first via findAllByOrderByMonthDesc() */-->
+<article th:each="r : ${reports}">
+    <!--/* month is stored as yyyy-MM, e.g. 2026-11 */-->
+    <h2 th:text="${r.month}"></h2>
+
+    <!--/* when it was generated, e.g. 01 Dec 2026, 09:00 */-->
+    <small th:text="'Generated ' + ${#temporals.format(r.createdAt, 'dd MMM yyyy, HH:mm')}"></small>
+
+    <!--/* pre-line keeps the line breaks in the summary text;
+           without it the whole report collapses into one paragraph */-->
+    <p th:text="${r.summary}" style="white-space: pre-line"></p>
+    <hr>
+</article>
+
+<!--/* shown until the first report exists */-->
+<p th:if="${reports.isEmpty()}">No reports yet. The first one is generated at the end of the month.</p>
+</body>
+</html>
