@@ -1,0 +1,53 @@
+package com.MEALONE.KIYUM.controller;
+
+
+import com.MEALONE.KIYUM.model.ClassSession;
+import com.MEALONE.KIYUM.model.Opportunity;
+import com.MEALONE.KIYUM.model.OpportunityStatus;
+import com.MEALONE.KIYUM.model.Task;
+import com.MEALONE.KIYUM.repository.*;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Controller
+public class HomeController {
+    private final ClassSessionRepository classSessionRepository;
+    private final TaskRepository taskRepository;
+    private final HabitLogRepository habitLogRepository;
+    private final HabitRepository habitRepository;
+    private final OpportunityRepository opportunityRepository;
+
+    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository) {
+        this.classSessionRepository = classSessionRepository;
+        this.taskRepository = taskRepository;
+        this.habitLogRepository = habitLogRepository;
+        this.habitRepository = habitRepository;
+        this.opportunityRepository = opportunityRepository;
+    }
+
+    @GetMapping("/")
+    public String home(Model model) {
+        LocalDate today = LocalDate.now();
+        List<ClassSession> classSessions = classSessionRepository.findByDayOrderByStartTimeAsc(today.getDayOfWeek());
+        List<Task> tasks = taskRepository.findByDoneFalseOrderByDueAtAsc();
+        Set<Long> doneIds = habitLogRepository.findByDate(today)
+                .stream()
+                .map(log -> log.getHabit().getId())
+                .collect(Collectors.toSet());
+        List<OpportunityStatus> activeStatuses = List.of(OpportunityStatus.NEW, OpportunityStatus.APPLYING);
+
+        List<Opportunity> opportunities = opportunityRepository.findByStatusInOrderByDeadlineAsc(activeStatuses);
+        model.addAttribute("classSessions", classSessions);
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("habits", habitRepository.findByActiveTrue());
+        model.addAttribute("doneIds", doneIds);
+        model.addAttribute("opportunities", opportunities);
+        return "home";
+    }
+}

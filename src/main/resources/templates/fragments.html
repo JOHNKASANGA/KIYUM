@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Shared navigation bar.
+       Include on any page with: <nav th:replace="~{fragments :: nav}"></nav>
+       Edit links here only; every page updates. */-->
+<nav th:fragment="nav">
+    <a href="/">Today</a> ·
+    <a href="/habits">Habits</a> ·
+    <a href="/tasks">Tasks</a> ·
+    <a href="/classSessions">Classes</a> ·
+    <a href="/opportunities">Opportunities</a> ·
+    <a href="/books">Books</a> ·
+    <a href="/skills">Skills</a> ·
+    <a href="/reports">Reports</a>
+    <hr>
+</nav>
+
+</body>
+</html>

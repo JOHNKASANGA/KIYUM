@@ -6,6 +6,7 @@
     <title>Habits</title>
 </head>
 <body>
+<nav th:replace="~{fragments :: nav}"></nav>
 <h1>My Habits</h1>
 <ul>
     <li th:each="h : ${habits}">
