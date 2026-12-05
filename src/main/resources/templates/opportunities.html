@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- fit the page to phone screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opportunities</title>
+</head>
+<body>
+<h1>Opportunities</h1>
+
+<!--/* Only NEW and APPLYING are sent by the controller, soonest deadline first;
+       APPLIED/SKIPPED ones drop off this page */-->
+<ul>
+    <li th:each="o : ${opportunities}">
+        <strong th:text="${o.title}"></strong> ·
+        <span th:text="${o.kind}"></span> ·
+        <span th:text="${o.status}"></span>
+
+        <!--/* deadline is optional: show the date, or "Rolling" when null */-->
+        <div>
+            Deadline:
+            <span th:if="${o.deadline != null}" th:text="${#temporals.format(o.deadline, 'dd MMM yyyy')}"></span>
+            <span th:if="${o.deadline == null}">Rolling</span>
+        </div>
+
+        <!--/* target="_blank" opens the link in a new tab so this page stays open */-->
+        <div><a th:href="${o.link}" target="_blank">Open</a></div>
+
+        <p th:text="${o.whyFits}"></p>
+
+        <!--/* one small form per item; the select's name must be "status"
+               to match @RequestParam OpportunityStatus status */-->
+        <form method="post" th:action="@{/opportunities/{id}/status(id=${o.id})}">
+            <select name="status">
+                <!--/* th:selected pre-selects the current status */-->
+                <option value="NEW" th:selected="${o.status.name() == 'NEW'}">New</option>
+                <option value="APPLYING" th:selected="${o.status.name() == 'APPLYING'}">Applying</option>
+                <option value="APPLIED">Applied</option>
+                <option value="SKIPPED">Skipped</option>
+            </select>
+            <button type="submit">Save</button>
+        </form>
+    </li>
+</ul>
+
+<!--/* shown when nothing is NEW or APPLYING */-->
+<p th:if="${opportunities.isEmpty()}">No open opportunities.</p>
+
+<h2>Add opportunity</h2>
+<!--/* names must match Opportunity fields for @ModelAttribute;
+       no status field — the controller sets NEW */-->
+<form method="post" action="/opportunities">
+    <label>Title <input type="text" name="title" required></label>
+
+    <!--/* values must match the OpportunityKind enum exactly */-->
+    <label>Kind
+        <select name="kind">
+            <option value="SCHOLARSHIP">Scholarship</option>
+            <option value="COMPETITION">Competition</option>
+        </select>
+    </label>
+
+    <!--/* type="url" makes the browser reject text that isn't a link */-->
+    <label>Link <input type="url" name="link" required></label>
+
+    <!--/* optional; sends yyyy-MM-dd, read via spring.mvc.format.date */-->
+    <label>Deadline <input type="date" name="deadline"></label>
+
+    <!--/* textarea = multi-line text; maps to the text column */-->
+    <label>Why it fits <textarea name="whyFits" rows="3" required></textarea></label>
+
+    <button type="submit">Add</button>
+</form>
+</body>
+</html>

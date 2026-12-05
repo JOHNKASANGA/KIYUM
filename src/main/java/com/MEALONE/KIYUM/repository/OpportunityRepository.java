@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface OpportunityRepository extends JpaRepository<Opportunity, Long> {
     List<Opportunity> findByStatusOrderByDeadlineAsc(OpportunityStatus status);
+    List<Opportunity> findByStatusInOrderByDeadlineAsc(List<OpportunityStatus> statuses);
 }
