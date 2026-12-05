@@ -1,28 +1,64 @@
 package com.MEALONE.KIYUM.controller;
 
 import com.MEALONE.KIYUM.model.Habit;
+import com.MEALONE.KIYUM.model.HabitLog;
+import com.MEALONE.KIYUM.repository.HabitLogRepository;
 import com.MEALONE.KIYUM.repository.HabitRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 public class HabitController {
     private final HabitRepository habitRepository;
+    private final HabitLogRepository habitLogRepository;
 
-    public HabitController(HabitRepository habitRepository) {
+    public HabitController(HabitRepository habitRepository, HabitLogRepository habitLogRepository) {
         this.habitRepository = habitRepository;
+        this.habitLogRepository = habitLogRepository;
     }
+
     @GetMapping("/habits")
     public String habits(Model model) {
+        // ids of habits already logged today, e.g. {1, 2}
+        Set<Long> doneIds = habitLogRepository.findByDate(LocalDate.now())
+                .stream()
+                .map(log -> log.getHabit().getId())
+                .collect(Collectors.toSet());
+
         model.addAttribute("habits", habitRepository.findAll());
+        model.addAttribute("doneIds", doneIds);
         return "habits";
     }
+
     @PostMapping("/habits")
     public String saveHabit(@ModelAttribute Habit habit) {
         habitRepository.save(habit);
+        return "redirect:/habits";
+    }
+
+    @PostMapping("/habits/{id}/done")
+    public String doneHabit(@PathVariable Long id) {
+        Habit habit = habitRepository.findById(id).orElseThrow();
+
+        if (!habitLogRepository.existsByHabitAndDate(habit, LocalDate.now())) {
+            HabitLog habitLog = new HabitLog();
+            habitLog.setHabit(habit);
+            habitLog.setDate(LocalDate.now());
+            try {
+                habitLogRepository.save(habitLog);
+            } catch (DataIntegrityViolationException e) {
+                // already logged today (double press) — ignore
+            }
+        }
         return "redirect:/habits";
     }
 }
