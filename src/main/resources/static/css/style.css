@@ -1,0 +1,16 @@
+/* Colours — mirror the "KIYUM Colours" variables in Figma.
+   Change a value here and every page updates. */
+:root {
+    --bg: #E9E8E3;
+    --surface: #DAD9D4;
+    --text: #1F1F1F;
+    --accent: #2E9E6B;
+    --white: #FFFFFF;
+    --tile-classes: #9FCFCB;
+    --tile-tasks: #D39BA6;
+    --tile-habits: #E7B76A;
+    --tile-opportunities: #B7B0D3;
+    --tile-books-skills: #B9CFA3;
+    /* "Card / Soft" effect style */
+    --shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08);
+}
