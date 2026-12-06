@@ -1,31 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- fit the page to phone screens -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reports</title>
-</head>
+<head th:replace="~{fragments :: head(title='Reports')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<h1>Monthly Reports</h1>
 
-<!--/* Read-only page: reports are inserted by the monthly Claude task,
-       newest first via findAllByOrderByMonthDesc() */-->
-<article th:each="r : ${reports}">
-    <!--/* month is stored as yyyy-MM, e.g. 2026-11 */-->
-    <h2 th:text="${r.month}"></h2>
+<header class="page-head">
+    <h1>Monthly Reports</h1>
+    <p class="subtitle">Written by Claude at the end of each month</p>
+</header>
 
-    <!--/* when it was generated, e.g. 01 Dec 2026, 09:00 */-->
-    <small th:text="'Generated ' + ${#temporals.format(r.createdAt, 'dd MMM yyyy, HH:mm')}"></small>
-
-    <!--/* pre-line keeps the line breaks in the summary text;
-           without it the whole report collapses into one paragraph */-->
-    <p th:text="${r.summary}" style="white-space: pre-line"></p>
-    <hr>
+<!--/* Read-only; newest first via findAllByOrderByMonthDesc() */-->
+<article class="panel" th:each="r : ${reports}">
+    <h2 th:text="${r.month}">2026-11</h2>
+    <span class="card-meta" th:text="'Generated ' + ${#temporals.format(r.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+    <!--/* .card-text keeps the line breaks in the summary */-->
+    <p class="card-text" th:text="${r.summary}"></p>
 </article>
 
-<!--/* shown until the first report exists */-->
-<p th:if="${reports.isEmpty()}">No reports yet. The first one is generated at the end of the month.</p>
+<p class="empty" th:if="${reports.isEmpty()}">No reports yet. The first one is generated at the end of the month.</p>
+
+<nav th:replace="~{fragments :: tabbar(active='more')}"></nav>
 </body>
 </html>

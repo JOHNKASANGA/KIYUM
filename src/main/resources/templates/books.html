@@ -1,51 +1,45 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- fit the page to phone screens -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Books</title>
-</head>
+<head th:replace="~{fragments :: head(title='Books')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<h1>Books</h1>
 
-<!--/* Only WANT and READING are sent by the controller, A–Z by title;
-       DONE books drop off this page */-->
-<ul>
-    <li th:each="b : ${books}">
-        <strong th:text="${b.title}"></strong>
-        <!--/* author is optional: only show " by X" when it's set */-->
-        <span th:if="${b.author != null and !b.author.isBlank()}" th:text="' by ' + ${b.author}"></span>
-        · <span th:text="${b.status}"></span>
+<header class="page-head">
+    <h1>Books</h1>
+    <p class="subtitle">Want to read and reading</p>
+</header>
 
-        <!--/* reason is optional (why it suits you) */-->
-        <p th:if="${b.reason != null and !b.reason.isBlank()}" th:text="${b.reason}"></p>
+<!--/* Only WANT and READING, A–Z; DONE drops off */-->
+<ul class="list">
+    <li class="card tile-books-skills" th:each="b : ${books}">
+        <div class="card-body">
+            <span class="card-title" th:text="${b.title}"></span>
+            <span class="card-meta" th:if="${b.author != null and !b.author.isBlank()}" th:text="${b.author}"></span>
+            <p class="card-text" th:if="${b.reason != null and !b.reason.isBlank()}" th:text="${b.reason}"></p>
 
-        <!--/* select name must be "status" to match @RequestParam BookStatus status */-->
-        <form method="post" th:action="@{/books/{id}/status(id=${b.id})}">
-            <select name="status">
-                <!--/* th:selected pre-selects the current status */-->
-                <option value="WANT" th:selected="${b.status.name() == 'WANT'}">Want</option>
-                <option value="READING" th:selected="${b.status.name() == 'READING'}">Reading</option>
-                <option value="DONE">Done</option>
-            </select>
-            <button type="submit">Save</button>
-        </form>
+            <!--/* select name must be "status" (@RequestParam BookStatus status) */-->
+            <form class="card-actions" method="post" th:action="@{/books/{id}/status(id=${b.id})}">
+                <select name="status">
+                    <option value="WANT" th:selected="${b.status.name() == 'WANT'}">Want</option>
+                    <option value="READING" th:selected="${b.status.name() == 'READING'}">Reading</option>
+                    <option value="DONE">Done</option>
+                </select>
+                <button type="submit" class="btn-small">Save</button>
+            </form>
+        </div>
+        <span class="icon">📖</span>
     </li>
 </ul>
+<p class="empty" th:if="${books.isEmpty()}">No books on the list.</p>
 
-<!--/* shown when nothing is WANT or READING */-->
-<p th:if="${books.isEmpty()}">No books on the list.</p>
-
-<h2>Add book</h2>
-<!--/* names must match Book fields for @ModelAttribute;
-       no status field — the controller sets WANT */-->
-<form method="post" action="/books">
+<!--/* no status field — the controller sets WANT */-->
+<form class="panel" method="post" action="/books">
+    <h2>Add book</h2>
     <label>Title <input type="text" name="title" required></label>
     <label>Author <input type="text" name="author"></label>
     <label>Why read it <textarea name="reason" rows="3"></textarea></label>
     <button type="submit">Add</button>
 </form>
+
+<nav th:replace="~{fragments :: tabbar(active='more')}"></nav>
 </body>
 </html>

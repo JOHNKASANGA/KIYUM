@@ -1,51 +1,43 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- fit the page to phone screens -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tasks</title>
-</head>
+<head th:replace="~{fragments :: head(title='Tasks')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<h1>My Tasks</h1>
 
-<!--/* Open tasks only: the controller sends findByDoneFalseOrderByDueAtAsc(),
-       so finished tasks disappear after Done */-->
-<ul>
-    <li th:each="t : ${tasks}">
-        <span th:text="${t.title}"></span> ·
-        <span th:text="${t.type}"></span> ·
-        <!--/* #temporals formats LocalDateTime, e.g. 10 Dec 2026, 14:30 */-->
-        <span th:text="${#temporals.format(t.dueAt, 'dd MMM yyyy, HH:mm')}"></span>
+<header class="page-head">
+    <h1>Tasks</h1>
+    <p class="subtitle">Open tasks, soonest first</p>
+</header>
 
-        <!--/* each task gets its own form; Thymeleaf puts its id in the URL */-->
+<!--/* Open tasks only (findByDoneFalseOrderByDueAtAsc); Done removes them */-->
+<ul class="list">
+    <li class="card tile-tasks" th:each="t : ${tasks}">
+        <div class="card-body">
+            <span class="card-title" th:text="${t.title}"></span>
+            <span class="card-meta"
+                  th:text="${#strings.capitalize(#strings.toLowerCase(t.type.name()))} + ' · Due ' + ${#temporals.format(t.dueAt, 'dd MMM yyyy, HH:mm')}"></span>
+        </div>
         <form method="post" th:action="@{/tasks/{id}/done(id=${t.id})}">
-            <button type="submit">Done</button>
+            <button type="submit" class="btn-small">Done</button>
         </form>
     </li>
 </ul>
+<p class="empty" th:if="${tasks.isEmpty()}">No open tasks.</p>
 
-<!--/* shown only when there are no open tasks */-->
-<p th:if="${tasks.isEmpty()}">No open tasks.</p>
-
-<h2>Add task</h2>
-<!--/* input names must match Task fields so @ModelAttribute can fill them */-->
-<form method="post" action="/tasks">
+<!--/* names must match Task fields; option values match the TaskType enum */-->
+<form class="panel" method="post" action="/tasks">
+    <h2>Add task</h2>
     <label>Title <input type="text" name="title" required></label>
-
-    <!--/* option values must match the TaskType enum exactly */-->
     <label>Type
         <select name="type">
             <option value="ASSIGNMENT">Assignment</option>
             <option value="DEADLINE">Deadline</option>
         </select>
     </label>
-
-    <!--/* sends e.g. 2026-12-10T14:30; read via spring.mvc.format.date-time */-->
+    <!--/* sends yyyy-MM-ddTHH:mm, read via spring.mvc.format.date-time */-->
     <label>Due <input type="datetime-local" name="dueAt" required></label>
-
     <button type="submit">Add</button>
 </form>
+
+<nav th:replace="~{fragments :: tabbar(active='tasks')}"></nav>
 </body>
 </html>

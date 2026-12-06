@@ -1,36 +1,29 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- fit the page to phone screens -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Classes</title>
-</head>
+<head th:replace="~{fragments :: head(title='Classes')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<h1>Today's Classes</h1>
 
-<!--/* Only today's classes: the controller filters by LocalDate.now().getDayOfWeek()
-       and sorts by start time */-->
-<ul>
-    <li th:each="c : ${classSessions}">
-        <span th:text="${c.course}"></span> ·
-        <!--/* LocalTime prints as HH:mm, e.g. 08:00 – 10:00 */-->
-        <span th:text="${c.startTime} + ' – ' + ${c.endTime}"></span>
-        <!--/* venue is optional, so the separator and venue only show if it's set */-->
-        <span th:if="${c.venue != null and !c.venue.isBlank()}" th:text="'· ' + ${c.venue}"></span>
+<header class="page-head">
+    <h1>Today's Classes</h1>
+    <p class="subtitle" th:text="${#temporals.format(#temporals.createToday(), 'EEEE')}">Monday</p>
+</header>
+
+<!--/* Filtered to today's weekday, sorted by start time, in the controller */-->
+<ul class="list">
+    <li class="card tile-classes" th:each="c : ${classSessions}">
+        <div class="card-body">
+            <span class="card-title" th:text="${c.startTime} + '–' + ${c.endTime} + ' · ' + ${c.course}"></span>
+            <span class="card-meta" th:if="${c.venue != null and !c.venue.isBlank()}" th:text="${c.venue}"></span>
+        </div>
+        <span class="icon">📚</span>
     </li>
 </ul>
+<p class="empty" th:if="${classSessions.isEmpty()}">No classes today.</p>
 
-<!--/* shown when there are no classes today, e.g. weekends */-->
-<p th:if="${classSessions.isEmpty()}">No classes today.</p>
-
-<h2>Add class</h2>
-<!--/* input names must match ClassSession fields so @ModelAttribute can fill them */-->
-<form method="post" action="/classSessions">
+<!--/* names must match ClassSession fields; day values match java.time.DayOfWeek */-->
+<form class="panel" method="post" action="/classSessions">
+    <h2>Add class</h2>
     <label>Course <input type="text" name="course" required></label>
-
-    <!--/* values must match java.time.DayOfWeek exactly (uppercase) */-->
     <label>Day
         <select name="day">
             <option value="MONDAY">Monday</option>
@@ -42,14 +35,12 @@
             <option value="SUNDAY">Sunday</option>
         </select>
     </label>
-
-    <!--/* HH:mm, read via spring.mvc.format.time */-->
     <label>Start <input type="time" name="startTime" required></label>
     <label>End <input type="time" name="endTime" required></label>
-
     <label>Venue <input type="text" name="venue"></label>
-
     <button type="submit">Add</button>
 </form>
+
+<nav th:replace="~{fragments :: tabbar(active='classes')}"></nav>
 </body>
 </html>

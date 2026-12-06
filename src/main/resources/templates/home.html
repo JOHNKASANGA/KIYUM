@@ -1,68 +1,100 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- fit the page to phone screens -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Today</title>
-</head>
+<head th:replace="~{fragments :: head(title='Today')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<!--/* #temporals.createToday() = today's date, formatted e.g. "Saturday, 05 Dec" */-->
-<h1 th:text="'Today · ' + ${#temporals.format(#temporals.createToday(), 'EEEE, dd MMM')}">Today</h1>
 
-<!-- ===== Classes ===== -->
-<h2>Classes</h2>
-<!--/* already filtered to today's weekday and sorted by start time in HomeController */-->
-<ul>
-    <li th:each="c : ${classSessions}">
-        <span th:text="${c.startTime} + '–' + ${c.endTime}"></span> ·
-        <strong th:text="${c.course}"></strong>
-        <span th:if="${c.venue != null and !c.venue.isBlank()}" th:text="'· ' + ${c.venue}"></span>
-    </li>
-</ul>
-<p th:if="${classSessions.isEmpty()}">No classes today.</p>
+<!--/* today/monday are used by the header and the week strip */-->
+<div th:with="today=${#temporals.createToday()}, monday=${today.minusDays(today.dayOfWeek.value - 1)}">
 
-<!-- ===== Habits ===== -->
-<h2>Habits</h2>
-<!--/* active habits only; doneIds = ids already logged today */-->
-<ul>
-    <li th:each="h : ${habits}">
-        <span th:text="${h.name}"></span>
-        <span th:if="${doneIds.contains(h.id)}">✓</span>
-        <!--/* same endpoint as the Habits page; it redirects to /habits afterwards */-->
-        <form method="post"
-              th:action="@{/habits/{id}/done(id=${h.id})}"
-              th:unless="${doneIds.contains(h.id)}">
-            <button type="submit">Done</button>
-        </form>
-    </li>
-</ul>
-<p th:if="${habits.isEmpty()}">No active habits.</p>
+    <header class="page-head">
+        <h1>Hello, MEALONE</h1>
+        <p class="subtitle" th:text="${#temporals.format(today, 'EEEE, dd MMM')}">Sunday, 06 Dec</p>
+    </header>
 
-<!-- ===== Tasks ===== -->
-<h2>Tasks</h2>
-<!--/* open tasks, soonest due first; stat.index < 5 limits it to the next 5 */-->
-<ul>
-    <li th:each="t, stat : ${tasks}" th:if="${stat.index < 5}">
-        <strong th:text="${t.title}"></strong> ·
-        <span th:text="${#temporals.format(t.dueAt, 'dd MMM, HH:mm')}"></span>
-    </li>
-</ul>
-<p th:if="${tasks.isEmpty()}">No open tasks.</p>
-<a href="/tasks">All tasks →</a>
+    <!--/* Week strip: Monday to Sunday of this week; today is green */-->
+    <div class="week">
+        <div class="day" th:each="i : ${#numbers.sequence(0, 6)}"
+             th:with="d=${monday.plusDays(i)}"
+             th:classappend="${d.equals(today)} ? 'today'">
+            <small th:text="${#temporals.format(d, 'EEE')}">Mon</small>
+            <strong th:text="${#temporals.format(d, 'dd')}">30</strong>
+        </div>
+    </div>
+</div>
 
-<!-- ===== Opportunities ===== -->
-<h2>Opportunities</h2>
-<!--/* NEW + APPLYING, soonest deadline first; first 3 only */-->
-<ul>
-    <li th:each="o, stat : ${opportunities}" th:if="${stat.index < 3}">
-        <strong th:text="${o.title}"></strong> ·
-        <span th:if="${o.deadline != null}" th:text="${#temporals.format(o.deadline, 'dd MMM')}"></span>
-        <span th:if="${o.deadline == null}">Rolling</span>
-    </li>
-</ul>
-<p th:if="${opportunities.isEmpty()}">No open opportunities.</p>
-<a href="/opportunities">All opportunities →</a>
+<!-- ===== Classes (today only, earliest first) ===== -->
+<section class="section">
+    <div class="section-head"><h2>Classes</h2></div>
+    <ul class="list">
+        <li class="card tile-classes" th:each="c : ${classSessions}">
+            <div class="card-body">
+                <span class="card-title" th:text="${c.startTime} + '–' + ${c.endTime} + ' · ' + ${c.course}"></span>
+                <span class="card-meta" th:if="${c.venue != null and !c.venue.isBlank()}" th:text="${c.venue}"></span>
+            </div>
+            <span class="icon">📚</span>
+        </li>
+    </ul>
+    <p class="empty" th:if="${classSessions.isEmpty()}">No classes today.</p>
+</section>
+
+<!-- ===== Habits (active only; doneIds = logged today) ===== -->
+<section class="section">
+    <div class="section-head"><h2>Habits</h2></div>
+    <ul class="list">
+        <li class="card tile-habits" th:each="h : ${habits}"
+            th:with="done=${doneIds.contains(h.id)}"
+            th:classappend="${done} ? 'is-done'">
+            <!--/* done: green tick. not done: the empty circle IS the Done button */-->
+            <span class="check done" th:if="${done}">✓</span>
+            <form th:unless="${done}" method="post" th:action="@{/habits/{id}/done(id=${h.id})}">
+                <button type="submit" class="check" aria-label="Mark done"></button>
+            </form>
+            <div class="card-body">
+                <span class="card-title" th:text="${h.name}"></span>
+                <span class="card-meta" th:text="${h.reminderTime}"></span>
+            </div>
+            <span class="status" th:classappend="${done} ? 'done'" th:text="${done} ? 'Done' : 'Tap to log'"></span>
+        </li>
+    </ul>
+    <p class="empty" th:if="${habits.isEmpty()}">No active habits.</p>
+</section>
+
+<!-- ===== Tasks (next 5 open) ===== -->
+<section class="section">
+    <div class="section-head"><h2>Tasks</h2><a href="/tasks">See all →</a></div>
+    <ul class="list">
+        <!--/* stat.index counts from 0, so < 5 shows the first five */-->
+        <li class="card tile-tasks" th:each="t, stat : ${tasks}" th:if="${stat.index < 5}">
+            <div class="card-body">
+                <span class="card-title" th:text="${t.title}"></span>
+                <span class="card-meta"
+                      th:text="${#strings.capitalize(#strings.toLowerCase(t.type.name()))} + ' · Due ' + ${#temporals.format(t.dueAt, 'dd MMM, HH:mm')}"></span>
+            </div>
+            <span class="icon">📝</span>
+        </li>
+    </ul>
+    <p class="empty" th:if="${tasks.isEmpty()}">No open tasks.</p>
+</section>
+
+<!-- ===== Opportunities (next 3) ===== -->
+<section class="section">
+    <div class="section-head"><h2>Opportunities</h2><a href="/opportunities">See all →</a></div>
+    <ul class="list">
+        <li class="card tile-opportunities" th:each="o, stat : ${opportunities}" th:if="${stat.index < 3}">
+            <div class="card-body">
+                <span class="card-title" th:text="${o.title}"></span>
+                <span class="card-meta">
+                    <span th:text="${#strings.capitalize(#strings.toLowerCase(o.kind.name()))}"></span> ·
+                    <span th:if="${o.deadline != null}" th:text="'Deadline ' + ${#temporals.format(o.deadline, 'dd MMM')}"></span>
+                    <span th:if="${o.deadline == null}">Rolling</span>
+                </span>
+            </div>
+            <span class="icon">🎓</span>
+        </li>
+    </ul>
+    <p class="empty" th:if="${opportunities.isEmpty()}">No open opportunities.</p>
+</section>
+
+<nav th:replace="~{fragments :: tabbar(active='today')}"></nav>
 </body>
 </html>

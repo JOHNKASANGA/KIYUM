@@ -1,31 +1,40 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Habits</title>
-</head>
+<head th:replace="~{fragments :: head(title='Habits')}"></head>
 <body>
-<nav th:replace="~{fragments :: nav}"></nav>
-<h1>My Habits</h1>
-<ul>
-    <li th:each="h : ${habits}">
-        <span th:text="${h.name}"></span> ·
-        <span th:text="${h.reminderTime}"></span>
-        <span th:if="${doneIds.contains(h.id)}">✓</span>
-        <form method="post"
-              th:action="@{/habits/{id}/done(id=${h.id})}"
-              th:unless="${doneIds.contains(h.id)}">
-            <button type="submit">Done</button>
+
+<header class="page-head">
+    <h1>Habits</h1>
+    <p class="subtitle">Tap the circle to log today</p>
+</header>
+
+<!--/* All habits (paused ones faded). doneIds = ids logged today */-->
+<ul class="list">
+    <li class="card tile-habits" th:each="h : ${habits}"
+        th:with="done=${doneIds.contains(h.id)}"
+        th:classappend="${(done ? 'is-done ' : '') + (h.active ? '' : 'is-paused')}">
+        <span class="check done" th:if="${done}">✓</span>
+        <form th:unless="${done}" method="post" th:action="@{/habits/{id}/done(id=${h.id})}">
+            <button type="submit" class="check" aria-label="Mark done"></button>
         </form>
+        <div class="card-body">
+            <span class="card-title" th:text="${h.name}"></span>
+            <span class="card-meta" th:text="${(h.reminderTime != null ? h.reminderTime : '') + (h.active ? '' : ' · Paused')}"></span>
+        </div>
+        <span class="status" th:classappend="${done} ? 'done'" th:text="${done} ? 'Done' : 'Tap to log'"></span>
     </li>
 </ul>
+<p class="empty" th:if="${habits.isEmpty()}">No habits yet.</p>
 
-<form method="post" action="/habits">
+<!--/* names must match Habit fields for @ModelAttribute */-->
+<form class="panel" method="post" action="/habits">
+    <h2>Add habit</h2>
     <label>Habit name <input type="text" name="name" required></label>
     <label>Reminder time <input type="time" name="reminderTime"></label>
-    <label>Active <input type="checkbox" name="active"></label>
+    <label class="row"><input type="checkbox" name="active" checked> Active</label>
     <button type="submit">Add</button>
 </form>
+
+<nav th:replace="~{fragments :: tabbar(active='habits')}"></nav>
 </body>
 </html>
