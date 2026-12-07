@@ -29,7 +29,7 @@
 <p class="empty" th:if="${skills.isEmpty()}">No skills yet.</p>
 
 <!--/* no current field — the controller starts it at 0 */-->
-<form class="panel" method="post" action="/skills">
+<form class="panel" method="post" th:action="@{/skills}">
     <h2>Add skill</h2>
     <label>Name <input type="text" name="name" required></label>
     <label>Target <input type="number" name="target" min="1" required></label>

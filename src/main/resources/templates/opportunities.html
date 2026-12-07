@@ -37,7 +37,7 @@
 <p class="empty" th:if="${opportunities.isEmpty()}">No open opportunities.</p>
 
 <!--/* no status field — the controller sets NEW */-->
-<form class="panel" method="post" action="/opportunities">
+<form class="panel" method="post" th:action="@{/opportunities}">
     <h2>Add opportunity</h2>
     <label>Title <input type="text" name="title" required></label>
     <label>Kind

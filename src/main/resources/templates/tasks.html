@@ -24,7 +24,7 @@
 <p class="empty" th:if="${tasks.isEmpty()}">No open tasks.</p>
 
 <!--/* names must match Task fields; option values match the TaskType enum */-->
-<form class="panel" method="post" action="/tasks">
+<form class="panel" method="post" th:action="@{/tasks}">
     <h2>Add task</h2>
     <label>Title <input type="text" name="title" required></label>
     <label>Type

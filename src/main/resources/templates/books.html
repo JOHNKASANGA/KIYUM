@@ -32,7 +32,7 @@
 <p class="empty" th:if="${books.isEmpty()}">No books on the list.</p>
 
 <!--/* no status field — the controller sets WANT */-->
-<form class="panel" method="post" action="/books">
+<form class="panel" method="post" th:action="@{/books}">
     <h2>Add book</h2>
     <label>Title <input type="text" name="title" required></label>
     <label>Author <input type="text" name="author"></label>

@@ -27,7 +27,7 @@
 <p class="empty" th:if="${habits.isEmpty()}">No habits yet.</p>
 
 <!--/* names must match Habit fields for @ModelAttribute */-->
-<form class="panel" method="post" action="/habits">
+<form class="panel" method="post" th:action="@{/habits}">
     <h2>Add habit</h2>
     <label>Habit name <input type="text" name="name" required></label>
     <label>Reminder time <input type="time" name="reminderTime"></label>
