@@ -98,6 +98,10 @@
     <!-- hidden until push.js confirms this device supports push -->
     <button type="button" id="enable-push" hidden>Enable reminders</button>
     <p class="empty" id="push-status"></p>
+    <!-- temporary: sends one notification to check that push works -->
+    <form method="post" th:action="@{/push/test}">
+        <button type="submit" class="btn-small">Send test notification</button>
+    </form>
 </section>
 <script th:src="@{/js/push.js}" defer></script>
 <nav th:replace="~{fragments :: tabbar(active='today')}"></nav>
