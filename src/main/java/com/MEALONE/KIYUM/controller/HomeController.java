@@ -6,9 +6,11 @@ import com.MEALONE.KIYUM.model.Opportunity;
 import com.MEALONE.KIYUM.model.OpportunityStatus;
 import com.MEALONE.KIYUM.model.Task;
 import com.MEALONE.KIYUM.repository.*;
+import com.MEALONE.KIYUM.service.PushSender;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,13 +24,15 @@ public class HomeController {
     private final HabitLogRepository habitLogRepository;
     private final HabitRepository habitRepository;
     private final OpportunityRepository opportunityRepository;
+    private final PushSender pushSender;
 
-    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository) {
+    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository, PushSender pushSender) {
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.habitLogRepository = habitLogRepository;
         this.habitRepository = habitRepository;
         this.opportunityRepository = opportunityRepository;
+        this.pushSender = pushSender;
     }
 
     @GetMapping("/")
@@ -49,5 +53,11 @@ public class HomeController {
         model.addAttribute("doneIds", doneIds);
         model.addAttribute("opportunities", opportunities);
         return "home";
+    }
+
+    @PostMapping("/push/test")
+    public String notification(){
+        pushSender.sendToAll("KIYUM test", "Push is working.", "/habits");
+        return "redirect:/";
     }
 }
