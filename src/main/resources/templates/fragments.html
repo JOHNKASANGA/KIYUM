@@ -7,11 +7,18 @@
     <meta charset="UTF-8">
     <!-- fit the page to phone screens; viewport-fit=cover lets env(safe-area-inset-*) work on iPhone -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- security token for JavaScript requests; push.js sends it back -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${title} + ' · KIYUM'">KIYUM</title>
     <!-- fonts from the design: Raleway Light (headings), Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Raleway:wght@300&display=swap">
+    <!-- makes KIYUM installable; name, colours and icons are in the manifest -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <!-- the icon iPhone uses on the Home Screen -->
+    <link rel="apple-touch-icon" th:href="@{/icons/icon-180.png}">
     <!-- served from src/main/resources/static/css/style.css -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>

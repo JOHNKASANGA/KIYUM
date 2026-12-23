@@ -94,7 +94,12 @@
     </ul>
     <p class="empty" th:if="${opportunities.isEmpty()}">No open opportunities.</p>
 </section>
-
+<section class="section">
+    <!-- hidden until push.js confirms this device supports push -->
+    <button type="button" id="enable-push" hidden>Enable reminders</button>
+    <p class="empty" id="push-status"></p>
+</section>
+<script th:src="@{/js/push.js}" defer></script>
 <nav th:replace="~{fragments :: tabbar(active='today')}"></nav>
 </body>
 </html>
