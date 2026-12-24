@@ -1,12 +1,7 @@
 package com.MEALONE.KIYUM.service;
 
-import com.MEALONE.KIYUM.model.ClassSession;
-import com.MEALONE.KIYUM.model.Habit;
-import com.MEALONE.KIYUM.model.Task;
-import com.MEALONE.KIYUM.repository.ClassSessionRepository;
-import com.MEALONE.KIYUM.repository.HabitLogRepository;
-import com.MEALONE.KIYUM.repository.HabitRepository;
-import com.MEALONE.KIYUM.repository.TaskRepository;
+import com.MEALONE.KIYUM.model.*;
+import com.MEALONE.KIYUM.repository.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -14,13 +9,17 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 /** Sends reminders on a schedule. Needs @EnableScheduling on KiyumApplication. */
 @Component
 public class ReminderJob {
+    private final OpportunityRepository opportunityRepository;
+    LocalDate today = LocalDate.now(LAGOS);
+
     // fixed zone, so reminders are right even if the server runs on UTC
     private static final ZoneId LAGOS = ZoneId.of("Africa/Lagos");
-
+private final Opportunity opportunity;
     private final HabitRepository habitRepository;
     private final HabitLogRepository habitLogRepository;
     private final ClassSessionRepository classSessionRepository;
@@ -29,12 +28,14 @@ public class ReminderJob {
 
     public ReminderJob(HabitRepository habitRepository, HabitLogRepository habitLogRepository,
                        ClassSessionRepository classSessionRepository, TaskRepository taskRepository,
-                       PushSender pushSender) {
+                       PushSender pushSender, OpportunityRepository opportunityRepository, Opportunity opportunity) {
         this.habitRepository = habitRepository;
         this.habitLogRepository = habitLogRepository;
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.pushSender = pushSender;
+        this.opportunityRepository = opportunityRepository;
+        this.opportunity = opportunity;
     }
 
     /** Every minute: habits due now that aren't logged yet. */
@@ -42,7 +43,7 @@ public class ReminderJob {
     public void habitReminders() {
         // drop the seconds, or 06:30:00.2 would never equal 06:30
         LocalTime now = LocalTime.now(LAGOS).truncatedTo(ChronoUnit.MINUTES);
-        LocalDate today = LocalDate.now(LAGOS);
+        today = LocalDate.now(LAGOS);
 
         for (Habit habit : habitRepository.findByActiveTrue()) {
             // now goes first because reminderTime can be null
@@ -56,7 +57,7 @@ public class ReminderJob {
     @Scheduled(cron = "0 * * * * *", zone = "Africa/Lagos")
     public void classReminders() {
         LocalTime now = LocalTime.now(LAGOS).truncatedTo(ChronoUnit.MINUTES);
-        LocalDate today = LocalDate.now(LAGOS);
+        today = LocalDate.now(LAGOS);
 
         for (ClassSession session : classSessionRepository.findByDayOrderByStartTimeAsc(today.getDayOfWeek())) {
             if (now.plusMinutes(30).equals(session.getStartTime())) {
@@ -73,7 +74,7 @@ public class ReminderJob {
     /** 08:00 daily: open tasks due in 3 days, tomorrow or today. */
     @Scheduled(cron = "0 0 8 * * *", zone = "Africa/Lagos")
     public void taskReminders() {
-        LocalDate today = LocalDate.now(LAGOS);
+        today = LocalDate.now(LAGOS);
 
         for (Task task : taskRepository.findByDoneFalseOrderByDueAtAsc()) {
             // compare dates only; the time of day doesn't matter here
@@ -90,4 +91,44 @@ public class ReminderJob {
             }
         }
     }
+
+    /** 08:00 daily: active opportunities closing in 7, 3 or 1 days, or today. */
+    @Scheduled(cron = "0 0 8 * * *", zone = "Africa/Lagos")
+    public void opportunityDeadlines() {
+        LocalDate today = LocalDate.now(LAGOS);
+        // APPLIED and SKIPPED ones need no more reminders
+        List<OpportunityStatus> active = List.of(OpportunityStatus.NEW, OpportunityStatus.APPLYING);
+
+        for (Opportunity opportunity : opportunityRepository.findByStatusInOrderByDeadlineAsc(active)) {
+            // rolling opportunities have nothing to count down to
+            if (opportunity.getDeadline() == null) continue;
+
+            long daysLeft = ChronoUnit.DAYS.between(today, opportunity.getDeadline());
+
+            // stays null on days when no reminder is due
+            String body = null;
+            if (daysLeft == 7) body = "Closes in 7 days";
+            if (daysLeft == 3) body = "Closes in 3 days";
+            if (daysLeft == 1) body = "Closes tomorrow";
+            if (daysLeft == 0) body = "Closes today";
+
+            if (body != null) {
+                pushSender.sendToAll(opportunity.getTitle(), body, "/opportunities");
+            }
+        }
+    }
+
+    /** 20:30 every Sunday, after the weekly Claude search at 18:40: what still needs a decision. */
+    @Scheduled(cron = "0 30 20 * * SUN", zone = "Africa/Lagos")
+    public void newOpportunities() {
+        List<Opportunity> fresh = opportunityRepository.findByStatusOrderByDeadlineAsc(OpportunityStatus.NEW);
+        if (fresh.isEmpty()) return;
+
+        // the list is sorted by deadline, so the first one is the most urgent
+        String title = fresh.size() == 1
+                ? "1 opportunity to review"
+                : fresh.size() + " opportunities to review";
+        pushSender.sendToAll(title, "First up: " + fresh.get(0).getTitle(), "/opportunities");
+    }
+
 }
