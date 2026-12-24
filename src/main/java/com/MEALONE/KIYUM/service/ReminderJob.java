@@ -19,23 +19,22 @@ public class ReminderJob {
 
     // fixed zone, so reminders are right even if the server runs on UTC
     private static final ZoneId LAGOS = ZoneId.of("Africa/Lagos");
-private final Opportunity opportunity;
     private final HabitRepository habitRepository;
     private final HabitLogRepository habitLogRepository;
     private final ClassSessionRepository classSessionRepository;
     private final TaskRepository taskRepository;
     private final PushSender pushSender;
 
+
     public ReminderJob(HabitRepository habitRepository, HabitLogRepository habitLogRepository,
                        ClassSessionRepository classSessionRepository, TaskRepository taskRepository,
-                       PushSender pushSender, OpportunityRepository opportunityRepository, Opportunity opportunity) {
+                       PushSender pushSender, OpportunityRepository opportunityRepository) {
         this.habitRepository = habitRepository;
         this.habitLogRepository = habitLogRepository;
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.pushSender = pushSender;
         this.opportunityRepository = opportunityRepository;
-        this.opportunity = opportunity;
     }
 
     /** Every minute: habits due now that aren't logged yet. */
