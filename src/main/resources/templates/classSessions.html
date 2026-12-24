@@ -4,24 +4,30 @@
 <body>
 
 <header class="page-head">
-    <h1>Today's Classes</h1>
-    <p class="subtitle" th:text="${#temporals.format(#temporals.createToday(), 'EEEE')}">Monday</p>
+    <h1>Timetable</h1>
+    <p class="subtitle">Your week, Monday to Sunday</p>
 </header>
 
-<!--/* Filtered to today's weekday, sorted by start time, in the controller */-->
-<ul class="list">
-    <li class="card tile-classes" th:each="c : ${classSessions}">
-        <div class="card-body">
-            <span class="card-title" th:text="${c.startTime} + '–' + ${c.endTime} + ' · ' + ${c.course}"></span>
-            <span class="card-meta" th:if="${c.venue != null and !c.venue.isBlank()}" th:text="${c.venue}"></span>
-        </div>
-        <span class="icon">📚</span>
-        <form method="post" th:action="@{/classSessions/{id}/delete(id=${c.id})}" onsubmit="return confirm('Delete this class?')">
-            <button type="submit" class="btn-small">Delete</button>
-        </form>
-    </li>
-</ul>
-<p class="empty" th:if="${classSessions.isEmpty()}">No classes today.</p>
+<!--/* week is a map: entry.key = the day, entry.value = that day's classes */-->
+<section class="section" th:each="entry : ${week}">
+    <div class="section-head">
+        <h2 th:text="${#strings.capitalize(#strings.toLowerCase(entry.key.name()))}">Monday</h2>
+        <span class="status done" th:if="${entry.key == today}">Today</span>
+    </div>
+    <ul class="list">
+        <li class="card tile-classes" th:each="c : ${entry.value}">
+            <div class="card-body">
+                <span class="card-title" th:text="${c.startTime} + '–' + ${c.endTime} + ' · ' + ${c.course}"></span>
+                <span class="card-meta" th:if="${c.venue != null and !c.venue.isBlank()}" th:text="${c.venue}"></span>
+            </div>
+            <!-- confirm() asks first, because deleting can't be undone -->
+            <form method="post" th:action="@{/classSessions/{id}/delete(id=${c.id})}" onsubmit="return confirm('Delete this class?')">
+                <button type="submit" class="btn-small">Delete</button>
+            </form>
+        </li>
+    </ul>
+</section>
+<p class="empty" th:if="${week.isEmpty()}">No classes yet. Add your timetable below.</p>
 
 <!--/* names must match ClassSession fields; day values match java.time.DayOfWeek */-->
 <form class="panel" method="post" th:action="@{/classSessions}">
