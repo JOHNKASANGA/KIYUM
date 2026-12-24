@@ -61,4 +61,12 @@ public class HabitController {
         }
         return "redirect:/habits";
     }
+    @PostMapping("/habits/{id}/toggle")
+    public String toggleHabit(@PathVariable Long id) {
+        // paused becomes active, active becomes paused
+        Habit habit=habitRepository.findById(id).orElseThrow();
+        habit.setActive(!habit.isActive());
+        habitRepository.save(habit);
+        return "redirect:/habits";
+    }
 }

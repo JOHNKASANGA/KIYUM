@@ -19,6 +19,10 @@
         <form method="post" th:action="@{/tasks/{id}/done(id=${t.id})}">
             <button type="submit" class="btn-small">Done</button>
         </form>
+        <!-- confirm() asks first, because deleting can't be undone -->
+        <form method="post" th:action="@{/tasks/{id}/delete(id=${t.id})}" onsubmit="return confirm('Delete this task?')">
+            <button type="submit" class="btn-small">Delete</button>
+        </form>
     </li>
 </ul>
 <p class="empty" th:if="${tasks.isEmpty()}">No open tasks.</p>

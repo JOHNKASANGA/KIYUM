@@ -44,4 +44,10 @@ public class TaskController {
         taskRepository.save(task);//saves to db
         return "redirect:/tasks";
     }
+
+    @PostMapping("/tasks/{id}/delete")
+    public String deleteTask(@PathVariable Long id){
+        taskRepository.deleteById(id);
+        return "redirect:/tasks";
+    }
 }

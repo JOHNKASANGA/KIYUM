@@ -22,6 +22,10 @@
             <span class="card-meta" th:text="${(h.reminderTime != null ? h.reminderTime : '') + (h.active ? '' : ' · Paused')}"></span>
         </div>
         <span class="status" th:classappend="${done} ? 'done'" th:text="${done} ? 'Done' : 'Tap to log'"></span>
+        <!-- the label shows what the tap will do -->
+        <form method="post" th:action="@{/habits/{id}/toggle(id=${h.id})}">
+            <button type="submit" class="btn-small" th:text="${h.active} ? 'Pause' : 'Resume'"></button>
+        </form>
     </li>
 </ul>
 <p class="empty" th:if="${habits.isEmpty()}">No habits yet.</p>

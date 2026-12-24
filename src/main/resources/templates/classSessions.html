@@ -16,6 +16,9 @@
             <span class="card-meta" th:if="${c.venue != null and !c.venue.isBlank()}" th:text="${c.venue}"></span>
         </div>
         <span class="icon">📚</span>
+        <form method="post" th:action="@{/classSessions/{id}/delete(id=${c.id})}" onsubmit="return confirm('Delete this class?')">
+            <button type="submit" class="btn-small">Delete</button>
+        </form>
     </li>
 </ul>
 <p class="empty" th:if="${classSessions.isEmpty()}">No classes today.</p>
