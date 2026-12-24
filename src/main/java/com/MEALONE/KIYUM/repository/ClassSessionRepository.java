@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface ClassSessionRepository extends JpaRepository<ClassSession, Long> {
     List<ClassSession> findByDayOrderByStartTimeAsc(DayOfWeek day);
+    List<ClassSession> findAllByOrderByStartTimeAsc();
 }

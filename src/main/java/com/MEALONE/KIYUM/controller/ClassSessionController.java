@@ -10,8 +10,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 @Controller
 public class ClassSessionController {
@@ -22,9 +26,14 @@ public class ClassSessionController {
     }
 
     @GetMapping("/classSessions")
-    public String classSession(Model model) {//GET /classes: today's classes, earliest first. */
-        List<ClassSession> classSessions = classSessionRepository.findByDayOrderByStartTimeAsc(LocalDate.now().getDayOfWeek());
-        model.addAttribute("classSessions",classSessions);
+    public String classSession(Model model) {/* GET /classSessions: the full week, grouped by day. */
+
+        // day -> its classes. TreeMap keeps the days in enum order, Monday to Sunday
+        Map<DayOfWeek, List<ClassSession>> week = classSessionRepository.findAllByOrderByStartTimeAsc()
+                .stream()
+                .collect(Collectors.groupingBy(ClassSession::getDay, TreeMap::new, Collectors.toList()));
+            model.addAttribute("week",week);
+        model.addAttribute("today",LocalDate.now().getDayOfWeek());
     return "classSessions";
     }
 
