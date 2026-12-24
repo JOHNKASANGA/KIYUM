@@ -15,8 +15,8 @@ public class Opportunity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private OpportunityKind kind;
-    @Column(nullable=false)
-    private String link;
+    // application links can be longer than 255 characters
+    @Column(nullable = false, columnDefinition = "text")    private String link;
     private LocalDate deadline;
     @Column(nullable = false,columnDefinition = "text")
     private String whyFits;

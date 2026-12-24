@@ -18,6 +18,8 @@
 
             <!--/* select name must be "status" (@RequestParam BookStatus status) */-->
             <form class="card-actions" method="post" th:action="@{/books/{id}/status(id=${b.id})}">
+                <!-- only shown when the book has a link -->
+                <a th:if="${b.link != null and !b.link.isBlank()}" th:href="${b.link}" target="_blank">Read ↗</a>
                 <select name="status">
                     <option value="WANT" th:selected="${b.status.name() == 'WANT'}">Want</option>
                     <option value="READING" th:selected="${b.status.name() == 'READING'}">Reading</option>
@@ -36,6 +38,7 @@
     <h2>Add book</h2>
     <label>Title <input type="text" name="title" required></label>
     <label>Author <input type="text" name="author"></label>
+    <label>Link <input type="url" name="link"></label>
     <label>Why read it <textarea name="reason" rows="3"></textarea></label>
     <button type="submit">Add</button>
 </form>

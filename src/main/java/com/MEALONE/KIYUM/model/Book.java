@@ -17,7 +17,9 @@ public class Book {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private BookStatus status;
-
+    // where to read or get the book; optional
+    @Column(columnDefinition = "text")
+    private String link;
     public Book() {
     }
 
