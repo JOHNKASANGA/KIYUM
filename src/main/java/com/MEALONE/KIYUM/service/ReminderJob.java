@@ -15,7 +15,6 @@ import java.util.List;
 @Component
 public class ReminderJob {
     private final OpportunityRepository opportunityRepository;
-    LocalDate today = LocalDate.now(LAGOS);
 
     // fixed zone, so reminders are right even if the server runs on UTC
     private static final ZoneId LAGOS = ZoneId.of("Africa/Lagos");
@@ -42,7 +41,7 @@ public class ReminderJob {
     public void habitReminders() {
         // drop the seconds, or 06:30:00.2 would never equal 06:30
         LocalTime now = LocalTime.now(LAGOS).truncatedTo(ChronoUnit.MINUTES);
-        today = LocalDate.now(LAGOS);
+        LocalDate today = LocalDate.now(LAGOS);
 
         for (Habit habit : habitRepository.findByActiveTrue()) {
             // now goes first because reminderTime can be null
@@ -56,7 +55,7 @@ public class ReminderJob {
     @Scheduled(cron = "0 * * * * *", zone = "Africa/Lagos")
     public void classReminders() {
         LocalTime now = LocalTime.now(LAGOS).truncatedTo(ChronoUnit.MINUTES);
-        today = LocalDate.now(LAGOS);
+        LocalDate today = LocalDate.now(LAGOS);
 
         for (ClassSession session : classSessionRepository.findByDayOrderByStartTimeAsc(today.getDayOfWeek())) {
             if (now.plusMinutes(30).equals(session.getStartTime())) {
@@ -73,7 +72,7 @@ public class ReminderJob {
     /** 08:00 daily: open tasks due in 3 days, tomorrow or today. */
     @Scheduled(cron = "0 0 8 * * *", zone = "Africa/Lagos")
     public void taskReminders() {
-        today = LocalDate.now(LAGOS);
+        LocalDate today = LocalDate.now(LAGOS);
 
         for (Task task : taskRepository.findByDoneFalseOrderByDueAtAsc()) {
             // compare dates only; the time of day doesn't matter here
