@@ -20,6 +20,9 @@
         <div class="card-body">
             <span class="card-title" th:text="${h.name}"></span>
             <span class="card-meta" th:text="${(h.reminderTime != null ? h.reminderTime : '') + (h.active ? '' : ' · Paused')}"></span>
+            <!-- hidden when there is no streak -->
+            <span class="card-meta" th:if="${streaks.get(h.id) != null and streaks.get(h.id) > 0}"
+                  th:text="'🔥 ' + ${streaks.get(h.id)} + '-day streak'"></span>
         </div>
         <span class="status" th:classappend="${done} ? 'done'" th:text="${done} ? 'Done' : 'Tap to log'"></span>
         <!-- the label shows what the tap will do -->

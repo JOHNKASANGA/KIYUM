@@ -4,6 +4,7 @@ import com.MEALONE.KIYUM.model.Habit;
 import com.MEALONE.KIYUM.model.HabitLog;
 import com.MEALONE.KIYUM.repository.HabitLogRepository;
 import com.MEALONE.KIYUM.repository.HabitRepository;
+import com.MEALONE.KIYUM.service.StreakService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,10 +21,11 @@ import java.util.stream.Collectors;
 public class HabitController {
     private final HabitRepository habitRepository;
     private final HabitLogRepository habitLogRepository;
-
-    public HabitController(HabitRepository habitRepository, HabitLogRepository habitLogRepository) {
+    private final StreakService streakService;
+    public HabitController(HabitRepository habitRepository, HabitLogRepository habitLogRepository, StreakService streakService) {
         this.habitRepository = habitRepository;
         this.habitLogRepository = habitLogRepository;
+        this.streakService = streakService;
     }
 
     @GetMapping("/habits")
@@ -36,6 +38,7 @@ public class HabitController {
 
         model.addAttribute("habits", habitRepository.findAll());
         model.addAttribute("doneIds", doneIds);
+        model.addAttribute("streaks", streakService.currentStreaks());
         return "habits";
     }
 

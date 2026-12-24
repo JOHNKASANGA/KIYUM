@@ -7,6 +7,7 @@ import com.MEALONE.KIYUM.model.OpportunityStatus;
 import com.MEALONE.KIYUM.model.Task;
 import com.MEALONE.KIYUM.repository.*;
 import com.MEALONE.KIYUM.service.PushSender;
+import com.MEALONE.KIYUM.service.StreakService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,14 +26,15 @@ public class HomeController {
     private final HabitRepository habitRepository;
     private final OpportunityRepository opportunityRepository;
     private final PushSender pushSender;
-
-    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository, PushSender pushSender) {
+    private final StreakService streakService;
+    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository, PushSender pushSender, StreakService streakService) {
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.habitLogRepository = habitLogRepository;
         this.habitRepository = habitRepository;
         this.opportunityRepository = opportunityRepository;
         this.pushSender = pushSender;
+        this.streakService = streakService;
     }
 
     @GetMapping("/")
@@ -52,6 +54,7 @@ public class HomeController {
         model.addAttribute("habits", habitRepository.findByActiveTrue());
         model.addAttribute("doneIds", doneIds);
         model.addAttribute("opportunities", opportunities);
+        model.addAttribute("streaks", streakService.currentStreaks());
         return "home";
     }
 
