@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(title=${book.title})}"></head>
+<body>
+<!-- separate file, so phones don't wait for the cached style.css to expire -->
+<link rel="stylesheet" th:href="@{/css/reader.css}">
+
+<header class="page-head">
+    <a href="/books">← Books</a>
+    <p class="subtitle" th:text="${book.title}"></p>
+</header>
+
+<!--/* data-* hands the book's values to reader.js */-->
+<main id="reader"
+      th:data-file="@{/books/{id}/file(id=${book.id})}"
+      th:data-save="@{/books/{id}/progress(id=${book.id})}"
+      th:data-page="${book.currentPage}">
+    <!-- loading and error messages -->
+    <p class="empty" id="reader-status">Loading…</p>
+    <!-- PDF.js draws the page here -->
+    <canvas id="reader-page"></canvas>
+</main>
+
+<!-- takes the place of the tab bar on this page -->
+<nav class="reader-bar">
+    <progress id="reader-progress" value="0" max="100"></progress>
+    <div class="reader-controls">
+        <button type="button" id="reader-prev" disabled>‹ Prev</button>
+        <!-- type a number to jump to that page -->
+        <span><input type="number" id="reader-number" min="1" aria-label="Page" disabled> / <span id="reader-total">–</span></span>
+        <button type="button" id="reader-next" disabled>Next ›</button>
+    </div>
+</nav>
+
+<!-- type="module" lets reader.js import PDF.js -->
+<script type="module" th:src="@{/js/reader.js}"></script>
+</body>
+</html>
