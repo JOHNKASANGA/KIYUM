@@ -27,8 +27,14 @@
                 </select>
                 <button type="submit" class="btn-small">Save</button>
             </form>
+            <form class="card-actions" th:action="@{/books/{id}/file(id=${b.id})}" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept="application/pdf" required>
+                <button type="submit" class="btn-small">Upload PDF</button>
+            </form>
         </div>
         <span class="icon">📖</span>
+        <!-- shown once a PDF has been uploaded -->
+        <span class="card-meta" th:if="${b.fileName != null}">PDF added</span>
     </li>
 </ul>
 <p class="empty" th:if="${books.isEmpty()}">No books on the list.</p>

@@ -3,28 +3,41 @@ package com.MEALONE.KIYUM.controller;
 import com.MEALONE.KIYUM.model.Book;
 import com.MEALONE.KIYUM.model.BookStatus;
 import com.MEALONE.KIYUM.repository.BookRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Controller
 public class BookController {
     private final BookRepository bookRepository;
+    // folder where uploaded PDFs are kept
+    private final Path booksDir;
 
-    public BookController(BookRepository bookRepository) {
+    // @Value reads kiyum.books-dir from application.properties
+    public BookController(BookRepository bookRepository,
+                          @Value("${kiyum.books-dir}") String booksDir) {
         this.bookRepository = bookRepository;
+        // turn the text into a full folder path
+        this.booksDir = Path.of(booksDir).toAbsolutePath();
     }
+
     @Transactional(readOnly = true)
     @GetMapping("/books")
     public String book(Model model) {
-        List<BookStatus> bookStatusList=List.of(BookStatus.WANT,BookStatus.READING);
-        List<Book> bookList=bookRepository.findByStatusInOrderByTitleAsc(bookStatusList);
-        model.addAttribute("books",bookList);
+        List<BookStatus> bookStatusList = List.of(BookStatus.WANT, BookStatus.READING);
+        List<Book> bookList = bookRepository.findByStatusInOrderByTitleAsc(bookStatusList);
+        model.addAttribute("books", bookList);
         return "books";
     }
+
     @PostMapping("/books")
     public String addBook(@ModelAttribute Book book) {
         book.setStatus(BookStatus.WANT);
@@ -34,8 +47,24 @@ public class BookController {
 
     @PostMapping("/books/{id}/status")
     public String updateBookStatus(@PathVariable Long id, @RequestParam BookStatus status) {
-        Book book=bookRepository.findById(id).orElseThrow();
+        Book book = bookRepository.findById(id).orElseThrow();
         book.setStatus(status);
+        bookRepository.save(book);
+        return "redirect:/books";
+    }
+
+    @PostMapping("/books/{id}/file")
+    public String uploadBook(@PathVariable Long id, @RequestParam MultipartFile file) throws IOException {
+        Book book = bookRepository.findById(id).orElseThrow();
+        if (file.isEmpty() || !"application/pdf".equals(file.getContentType())){
+            return "redirect:/books";
+        }
+        String name=id+".pdf";
+        Files.createDirectories(booksDir);
+        file.transferTo(booksDir.resolve(name));
+        book.setFileName(name);
+        book.setCurrentPage(1);
+        book.setTotalPages(null);
         bookRepository.save(book);
         return "redirect:/books";
     }
