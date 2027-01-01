@@ -8,10 +8,7 @@ import com.MEALONE.KIYUM.service.StreakService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -50,7 +47,7 @@ public class HabitController {
     }
 
     @PostMapping("/habits/{id}/done")
-    public String doneHabit(@PathVariable Long id) {
+    public String doneHabit(@PathVariable Long id,@RequestParam(required = false) String from) {
         Habit habit = habitRepository.findById(id).orElseThrow();
 
         if (!habitLogRepository.existsByHabitAndDate(habit, LocalDate.now())) {
@@ -63,6 +60,7 @@ public class HabitController {
                 // already logged today (double press) — ignore
             }
         }
+        if("home".equals(from)) return "redirect:/";
         return "redirect:/habits";
     }
     @PostMapping("/habits/{id}/toggle")

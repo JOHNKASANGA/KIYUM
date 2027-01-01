@@ -29,6 +29,9 @@
         <form method="post" th:action="@{/habits/{id}/toggle(id=${h.id})}">
             <button type="submit" class="btn-small" th:text="${h.active} ? 'Pause' : 'Resume'"></button>
         </form>
+        <form method="post" th:action="@{/tasks/{id}/delete(id=${t.id})}" onsubmit="return confirm('Delete this task?')">
+            <button type="submit" class="btn-small">Delete</button>
+        </form>
     </li>
 </ul>
 <p class="empty" th:if="${habits.isEmpty()}">No habits yet.</p>

@@ -30,10 +30,15 @@
             <!-- only shown when the book has a PDF -->
             <a th:if="${b.fileName != null}" th:href="@{/books/{id}/read(id=${b.id})}"
                th:text="'Open PDF · ' + ${b.percent} + '%'"></a>
-            <form class="card-actions" th:action="@{/books/{id}/file(id=${b.id})}" method="post" enctype="multipart/form-data">
+            <form class="card-actions" th:action="@{/books/{id}/file(id=${b.id})}" method="post"
+                  enctype="multipart/form-data">
                 <input type="file" name="file" accept="application/pdf" required>
 
                 <button type="submit" class="btn-small">Upload PDF</button>
+            </form>
+            <form method="post" th:action="@{/tasks/{id}/delete(id=${t.id})}"
+                  onsubmit="return confirm('Delete this book?')">
+                <button type="submit" class="btn-small">Delete</button>
             </form>
         </div>
         <span class="icon">📖</span>

@@ -11,7 +11,6 @@ import com.MEALONE.KIYUM.service.StreakService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -26,15 +25,13 @@ public class HomeController {
     private final HabitLogRepository habitLogRepository;
     private final HabitRepository habitRepository;
     private final OpportunityRepository opportunityRepository;
-    private final PushSender pushSender;
     private final StreakService streakService;
-    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository, PushSender pushSender, StreakService streakService) {
+    public HomeController(ClassSessionRepository classSessionRepository, TaskRepository taskRepository, HabitLogRepository habitLogRepository, HabitRepository habitRepository, OpportunityRepository opportunityRepository, StreakService streakService) {
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.habitLogRepository = habitLogRepository;
         this.habitRepository = habitRepository;
         this.opportunityRepository = opportunityRepository;
-        this.pushSender = pushSender;
         this.streakService = streakService;
     }
     @Transactional(readOnly = true)
@@ -59,9 +56,5 @@ public class HomeController {
         return "home";
     }
 
-    @PostMapping("/push/test")
-    public String notification(){
-        pushSender.sendToAll("KIYUM test", "Push is working.", "/habits");
-        return "redirect:/";
-    }
+
 }

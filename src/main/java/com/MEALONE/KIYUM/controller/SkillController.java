@@ -40,5 +40,10 @@ public class SkillController {
         return "redirect:/skills";
     }
 
+    @PostMapping("/skills/{id}/delete")
+    public String deleteSkill(@PathVariable Long id){
+        skillRepository.deleteById(id);
+        return "redirect:/skills";
+    }
 
 }

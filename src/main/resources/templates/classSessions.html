@@ -28,7 +28,8 @@
     </ul>
 </section>
 <p class="empty" th:if="${week.isEmpty()}">No classes yet. Add your timetable below.</p>
-
+<!-- only shown after a rejected class -->
+<p class="empty" th:if="${error != null}" th:text="${error}"></p>
 <!--/* names must match ClassSession fields; day values match java.time.DayOfWeek */-->
 <form class="panel" method="post" th:action="@{/classSessions}">
     <h2>Add class</h2>

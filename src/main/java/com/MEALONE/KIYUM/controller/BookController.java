@@ -100,4 +100,12 @@ public class BookController {
         bookRepository.save(book);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/books/{id}/delete")
+    public String deleteBook(@PathVariable Long id) throws IOException {
+        bookRepository.deleteById(id);
+        String name=id+".pdf";
+        Files.deleteIfExists(booksDir.resolve(name));
+        return "redirect:/books";
+    }
 }

@@ -48,6 +48,8 @@
             <span class="check done" th:if="${done}">✓</span>
             <form th:unless="${done}" method="post" th:action="@{/habits/{id}/done(id=${h.id})}">
                 <button type="submit" class="check" aria-label="Mark done"></button>
+                <!-- stlls the controller to come back to Today -->
+                <input type="hidden" name="from" value="home">
             </form>
             <div class="card-body">
                 <span class="card-title" th:text="${h.name}"></span>
@@ -102,9 +104,7 @@
     <button type="button" id="enable-push" hidden>Enable reminders</button>
     <p class="empty" id="push-status"></p>
     <!-- temporary: sends one notification to check that push works -->
-    <form method="post" th:action="@{/push/test}">
-        <button type="submit" class="btn-small">Send test notification</button>
-    </form>
+
 </section>
 <script th:src="@{/js/push.js}" defer></script>
 <nav th:replace="~{fragments :: tabbar(active='today')}"></nav>

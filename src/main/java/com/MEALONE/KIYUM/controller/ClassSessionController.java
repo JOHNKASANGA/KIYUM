@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,7 +41,11 @@ public class ClassSessionController {
     }
 
     @PostMapping("/classSessions")
-    public String addClass(@ModelAttribute ClassSession classSession) {
+    public String addClass(@ModelAttribute ClassSession classSession, RedirectAttributes redirectAttributes) {
+        if(!classSession.getEndTime().isAfter(classSession.getStartTime())) {
+            redirectAttributes.addFlashAttribute("error","Invalid time duration for class");
+            return "redirect:/classSessions";
+        }
         classSessionRepository.save(classSession);
         return "redirect:/classSessions";
     }
