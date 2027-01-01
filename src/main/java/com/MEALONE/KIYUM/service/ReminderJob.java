@@ -11,7 +11,9 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/** Sends reminders on a schedule. Needs @EnableScheduling on KiyumApplication. */
+/**
+ * Sends reminders on a schedule. Needs @EnableScheduling on KiyumApplication.
+ */
 @Component
 public class ReminderJob {
     private final OpportunityRepository opportunityRepository;
@@ -23,20 +25,24 @@ public class ReminderJob {
     private final ClassSessionRepository classSessionRepository;
     private final TaskRepository taskRepository;
     private final PushSender pushSender;
+    private final SkillRepository skillRepository;
 
 
     public ReminderJob(HabitRepository habitRepository, HabitLogRepository habitLogRepository,
                        ClassSessionRepository classSessionRepository, TaskRepository taskRepository,
-                       PushSender pushSender, OpportunityRepository opportunityRepository) {
+                       PushSender pushSender, OpportunityRepository opportunityRepository, SkillRepository skillRepository) {
         this.habitRepository = habitRepository;
         this.habitLogRepository = habitLogRepository;
         this.classSessionRepository = classSessionRepository;
         this.taskRepository = taskRepository;
         this.pushSender = pushSender;
         this.opportunityRepository = opportunityRepository;
+        this.skillRepository = skillRepository;
     }
 
-    /** Every minute: habits due now that aren't logged yet. */
+    /**
+     * Every minute: habits due now that aren't logged yet.
+     */
     @Scheduled(cron = "0 * * * * *", zone = "Africa/Lagos")
     public void habitReminders() {
         // drop the seconds, or 06:30:00.2 would never equal 06:30
@@ -51,7 +57,9 @@ public class ReminderJob {
         }
     }
 
-    /** Every minute: classes that start in exactly 30 minutes. */
+    /**
+     * Every minute: classes that start in exactly 30 minutes.
+     */
     @Scheduled(cron = "0 * * * * *", zone = "Africa/Lagos")
     public void classReminders() {
         LocalTime now = LocalTime.now(LAGOS).truncatedTo(ChronoUnit.MINUTES);
@@ -69,7 +77,9 @@ public class ReminderJob {
         }
     }
 
-    /** 08:00 daily: open tasks due in 3 days, tomorrow or today. */
+    /**
+     * 08:00 daily: open tasks due in 3 days, tomorrow or today.
+     */
     @Scheduled(cron = "0 0 8 * * *", zone = "Africa/Lagos")
     public void taskReminders() {
         LocalDate today = LocalDate.now(LAGOS);
@@ -90,7 +100,9 @@ public class ReminderJob {
         }
     }
 
-    /** 08:00 daily: active opportunities closing in 7, 3 or 1 days, or today. */
+    /**
+     * 08:00 daily: active opportunities closing in 7, 3 or 1 days, or today.
+     */
     @Scheduled(cron = "0 0 8 * * *", zone = "Africa/Lagos")
     public void opportunityDeadlines() {
         LocalDate today = LocalDate.now(LAGOS);
@@ -116,7 +128,9 @@ public class ReminderJob {
         }
     }
 
-    /** 20:30 every Sunday, after the weekly Claude search at 18:40: what still needs a decision. */
+    /**
+     * 20:30 every Sunday, after the weekly Claude search at 18:40: what still needs a decision.
+     */
     @Scheduled(cron = "0 30 20 * * SUN", zone = "Africa/Lagos")
     public void newOpportunities() {
         List<Opportunity> fresh = opportunityRepository.findByStatusOrderByDeadlineAsc(OpportunityStatus.NEW);
@@ -129,4 +143,18 @@ public class ReminderJob {
         pushSender.sendToAll(title, "First up: " + fresh.get(0).getTitle(), "/opportunities");
     }
 
+    @Scheduled(cron = "0 00 10 * * SAT", zone = "Africa/Lagos")
+    public void skillReminders() {
+        Skill lowest = null;
+        for (Skill skill : skillRepository.findAll()) {
+            if (skill.getPercent() >= 100) continue;
+            if (lowest == null || skill.getPercent() < lowest.getPercent()) lowest = skill;
+
+
+        }
+        if (lowest == null) {
+            return;
+        }
+        pushSender.sendToAll( lowest.getName(), lowest.getPercent() + "% completed","/skills");
+    }
 }
