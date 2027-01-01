@@ -7,6 +7,7 @@ import com.MEALONE.KIYUM.repository.OpportunityRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -19,6 +20,8 @@ public class OpportunityController {
 
 
     }
+
+    @Transactional(readOnly = true)
     @GetMapping("/opportunities")
     public String opportunities(Model model) {
         List<OpportunityStatus> activeStatuses = List.of(OpportunityStatus.NEW,OpportunityStatus.APPLYING);

@@ -4,6 +4,7 @@ package com.MEALONE.KIYUM.controller;
 import com.MEALONE.KIYUM.model.Report;
 import com.MEALONE.KIYUM.repository.ReportRepository;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -17,6 +18,7 @@ public class ReportController {
         this.reportRepository = reportRepository;
     }
 
+    @Transactional(readOnly = true)
     @GetMapping("/reports")
     public String reports(Model model) {
         List<Report> reports = reportRepository.findAllByOrderByMonthDesc();

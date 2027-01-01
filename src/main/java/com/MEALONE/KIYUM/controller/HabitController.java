@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -27,7 +28,7 @@ public class HabitController {
         this.habitLogRepository = habitLogRepository;
         this.streakService = streakService;
     }
-
+    @Transactional(readOnly = true)
     @GetMapping("/habits")
     public String habits(Model model) {
         // ids of habits already logged today, e.g. {1, 2}

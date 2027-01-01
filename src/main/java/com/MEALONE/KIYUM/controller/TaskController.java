@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Set;
 
 @Controller
 public class TaskController {
@@ -21,6 +21,7 @@ public class TaskController {
     }
 
     //Always get map to show the content
+    @Transactional(readOnly = true)
     @GetMapping("/tasks")
     public String tasks(Model model) {// Model carries data to the template.
         List<Task> tasks = taskRepository.findByDoneFalseOrderByDueAtAsc();

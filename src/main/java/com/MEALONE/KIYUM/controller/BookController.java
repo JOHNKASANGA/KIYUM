@@ -6,6 +6,7 @@ import com.MEALONE.KIYUM.repository.BookRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ public class BookController {
     public BookController(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
-
+    @Transactional(readOnly = true)
     @GetMapping("/books")
     public String book(Model model) {
         List<BookStatus> bookStatusList=List.of(BookStatus.WANT,BookStatus.READING);

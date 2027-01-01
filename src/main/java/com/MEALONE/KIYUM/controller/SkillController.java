@@ -5,6 +5,7 @@ import com.MEALONE.KIYUM.repository.SkillRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ public class SkillController {
         this.skillRepository = skillRepository;
     }
 
+    @Transactional(readOnly = true)
     @GetMapping("/skills")
     public String skills(Model model) {
     List<Skill> skills = skillRepository.findAll();
