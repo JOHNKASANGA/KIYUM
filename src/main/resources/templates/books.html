@@ -27,22 +27,25 @@
                 </select>
                 <button type="submit" class="btn-small">Save</button>
             </form>
+
             <!-- only shown when the book has a PDF -->
             <a th:if="${b.fileName != null}" th:href="@{/books/{id}/read(id=${b.id})}"
                th:text="'Open PDF · ' + ${b.percent} + '%'"></a>
-            <form class="card-actions" th:action="@{/books/{id}/file(id=${b.id})}" method="post"
+
+            <!-- multipart is required for sending files -->
+            <form class="card-actions" method="post" th:action="@{/books/{id}/file(id=${b.id})}"
                   enctype="multipart/form-data">
                 <input type="file" name="file" accept="application/pdf" required>
-
                 <button type="submit" class="btn-small">Upload PDF</button>
             </form>
-            <form method="post" th:action="@{/tasks/{id}/delete(id=${t.id})}"
-                  onsubmit="return confirm('Delete this book?')">
+
+            <!-- removes the book and its PDF; asks first, because it can't be undone -->
+            <form class="card-actions" method="post" th:action="@{/books/{id}/delete(id=${b.id})}"
+                  onsubmit="return confirm('Delete this book and its PDF?')">
                 <button type="submit" class="btn-small">Delete</button>
             </form>
         </div>
         <span class="icon">📖</span>
-        <!-- shown once a PDF has been uploaded -->
     </li>
 </ul>
 <p class="empty" th:if="${books.isEmpty()}">No books on the list.</p>
